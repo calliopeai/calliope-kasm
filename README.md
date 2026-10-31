@@ -232,3 +232,9 @@ This project is licensed under the [MIT License](LICENSE).
   <strong>Built by <a href="https://calliope.ai">Calliope Labs</a></strong><br>
   &copy; 2025–2026 Calliope Labs Inc. All rights reserved.
 </p>
+
+### Cykick qualification work
+
+A local native Cykick workspace implementation is documented in
+[CYKICK.md](CYKICK.md). It requires an explicitly verified DEB and is held out of
+registry publication and Desktop Suite until real Kasm acceptance passes.
