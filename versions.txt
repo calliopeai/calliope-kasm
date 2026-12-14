@@ -1,5 +1,4 @@
 1.1
 chore_confidential-terms-check
-codex_cykick-kasm-main-qualification
 feature_17-site-workbench-accent
 main
