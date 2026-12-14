@@ -27,3 +27,6 @@ Thumbs.db
 
 # Navegador graph DB
 .navegador/
+
+# Local Cykick qualification payload (never source-controlled)
+.cykick-build/

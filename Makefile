@@ -1,7 +1,7 @@
 # Calliope AI Kasm Image Build
 #
 # Usage: make build PRODUCT=chat VERSION=1.0.0
-# Products: base, ide, lab, chat, loadr, suite
+# Products: base, ide, lab, chat, loadr, suite, cykick
 
 PRODUCT := base
 REGISTRY := ghcr.io/calliopeai
@@ -23,6 +23,10 @@ else ifeq ($(PRODUCT),chat)
 else ifeq ($(PRODUCT),loadr)
   IMAGE_NAME := calliope-loadr-kasm
   VERSION ?= 1.0.2
+else ifeq ($(PRODUCT),cykick)
+  IMAGE_NAME := cykick-kasm
+  VERSION ?= $(CYKICK_VERSION)
+  CYKICK_ARGS := --build-arg CYKICK_VERSION=$(CYKICK_VERSION) --build-arg CYKICK_SHA256=$(CYKICK_SHA256)
 else ifeq ($(PRODUCT),suite)
   IMAGE_NAME := calliope-desktop-suite-kasm
   VERSION ?= 1.0.0
@@ -40,7 +44,8 @@ TAG_DEV := $(IMAGE_NAME):dev
 help:
 	@echo "Calliope AI Kasm Image Build"
 	@echo ""
-	@echo "Products: base (default), ide, lab, chat, loadr, suite"
+	@echo "Products: base (default), ide, lab, chat, loadr, suite, cykick"
+	@echo "Cykick needs CYKICK_VERSION, CYKICK_SHA256 and .cykick-build/cykick.deb"
 	@echo ""
 	@echo "Usage:"
 	@echo "  make build                    - Build for current platform (default: ide)"
@@ -54,39 +59,42 @@ help:
 	@echo "  make clean                    - Remove local images"
 
 # Build for current platform (fast, for development)
-build:
+build: cykick-inputs
 	docker build \
 		--build-arg BASE_TAG=$(KASM_VERSION) \
-		--build-arg CALLIOPE_VERSION=$(VERSION) \
+		--build-arg CALLIOPE_VERSION=$(VERSION) $(CYKICK_ARGS) \
 		-f $(DOCKERFILE) \
 		-t $(TAG_DEV) .
 
 # Build for ARM64 only
-build-arm64:
+build-arm64: cykick-inputs
 	docker buildx build \
 		--platform linux/arm64 \
 		--build-arg BASE_TAG=$(KASM_VERSION) \
-		--build-arg CALLIOPE_VERSION=$(VERSION) \
+		--build-arg CALLIOPE_VERSION=$(VERSION) $(CYKICK_ARGS) \
 		-f $(DOCKERFILE) \
 		-t $(TAG_DEV)-arm64 \
 		--load .
 
 # Build for AMD64 only
-build-amd64:
+build-amd64: cykick-inputs
 	docker buildx build \
 		--platform linux/amd64 \
 		--build-arg BASE_TAG=$(KASM_VERSION) \
-		--build-arg CALLIOPE_VERSION=$(VERSION) \
+		--build-arg CALLIOPE_VERSION=$(VERSION) $(CYKICK_ARGS) \
 		-f $(DOCKERFILE) \
 		-t $(TAG_DEV)-amd64 \
 		--load .
 
 # Build multi-arch and push (requires docker login)
 build-multi:
+ifeq ($(PRODUCT),cykick)
+	@echo "Cykick publication is held pending Kasm qualification." >&2; exit 1
+endif
 	docker buildx build \
 		--platform linux/amd64,linux/arm64 \
 		--build-arg BASE_TAG=$(KASM_VERSION) \
-		--build-arg CALLIOPE_VERSION=$(VERSION) \
+		--build-arg CALLIOPE_VERSION=$(VERSION) $(CYKICK_ARGS) \
 		-f $(DOCKERFILE) \
 		-t $(TAG_LATEST) \
 		-t $(TAG_VERSION) \
@@ -107,6 +115,9 @@ test: build
 
 # Push to registry
 push:
+ifeq ($(PRODUCT),cykick)
+	@echo "Cykick publication is held pending Kasm qualification." >&2; exit 1
+endif
 	docker push $(TAG_LATEST)
 	docker push $(TAG_VERSION)
 
@@ -114,3 +125,10 @@ push:
 clean:
 	-docker rmi $(TAG_DEV) $(TAG_DEV)-arm64 $(TAG_DEV)-amd64 2>/dev/null
 	-docker rmi $(TAG_LATEST) $(TAG_VERSION) 2>/dev/null
+
+# No Cykick registry publication until real session and architecture qualification.
+.PHONY: cykick-inputs
+cykick-inputs:
+ifeq ($(PRODUCT),cykick)
+	@test -n "$(CYKICK_VERSION)" -a -n "$(CYKICK_SHA256)" -a -f .cykick-build/cykick.deb || { echo "Supply CYKICK_VERSION, CYKICK_SHA256 and .cykick-build/cykick.deb" >&2; exit 1; }
+endif

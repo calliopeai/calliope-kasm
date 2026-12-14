@@ -1,0 +1,36 @@
+{
+  "format": "cykick.local-verification/v1",
+  "date": "2026-10-31",
+  "baseCommit": "f8c1f99e37c814ff17ed226aaeac4c252aec3151",
+  "status": "native-kasm-package-and-supervisor-implemented-image-unverified",
+  "checks": {
+    "macUnit": 11,
+    "linuxArm64Unit": 11,
+    "realDebMetadataAndSHA256": true,
+    "missingInputsAndPublicationGuards": true,
+    "dockerInvoked": false
+  },
+  "artifact": {
+    "version": "0.2.0",
+    "architecture": "arm64",
+    "sha256": "10e739b3768a636eb83dbda868de859b9a3666d75628cb47e90565688b9635ae",
+    "purpose": "Local package-verifier exercise, not Kasm image acceptance"
+  },
+  "archive": "/Users/ragelink/repos/calliope/work/cykick-kasm-2026-10-31",
+  "remaining": [
+    "Actual Kasm image build and session; encrypted keyring prompt/unlock/persistence; two-user storage isolation; live Bedrock and brain enrollment.",
+    "Physical amd64 and arm64 image qualification; registry, release dispatch and Suite integration only after acceptance."
+  ],
+  "notes": [
+    "A full DEB content listing exceeded its 30-second observation limit. No replacement listing was started; the remote process was confirmed absent afterward. The desktop entry path is already recorded in Cykick verification/linux-installed-final-2026-10-31.json for this exact artifact.",
+    "Mac CLI-path test initially compared a noncanonical /var temporary path against its /private/var equivalent; corrected the test to compare canonical paths."
+  ],
+  "sourceSHA256": {
+    "Dockerfile.cykick": "5fe788eac851c4c4763160c6b3daca702db1623bd4519d22e1b8fcb79ffecb6d",
+    "src/verify_cykick.py": "f44baa9a41f689de2059a6c578cbe7977f99df25631b22d9826bae165423a5b2",
+    "src/cykick_session.py": "47edccbc50e80f47d71940806136619d7b867316eacfe9d1520c7ef57143b94b",
+    "src/cykick_startup.sh": "63aeaab18da4eca0e6d456ebfd0af2b6ca0556efa600d091f7a688995f79741e",
+    "src/cy_cli.sh": "4df66b587f6861354033a68a1b0aba55b1704ddb181fd2eaa83e64f1ce575c95",
+    "tests/test_cykick.py": "a90902c1d8d0343aa64e1b10f2aba04a3f46e73fbfb26b48a0ad24ba7e3decf5"
+  }
+}

@@ -1,0 +1,27 @@
+# Local qualification only until a real Kasm session and release payload pass.
+ARG CALLIOPE_BASE_TAG="latest"
+FROM ghcr.io/calliopeai/calliope-base-kasm:${CALLIOPE_BASE_TAG}
+USER root
+ARG CYKICK_VERSION
+ARG CYKICK_SHA256
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 dbus-x11 gnome-keyring libsecret-1-0 gcr seahorse \
+    && rm -rf /var/lib/apt/lists/*
+COPY src/verify_cykick.py src/cykick_session.py /usr/local/lib/cykick-kasm/
+# The operator supplies one already qualified package; never install "latest".
+COPY .cykick-build/cykick.deb /tmp/cykick.deb
+RUN python3 /usr/local/lib/cykick-kasm/verify_cykick.py --package /tmp/cykick.deb \
+      --version "$CYKICK_VERSION" --sha256 "$CYKICK_SHA256" \
+    && apt-get update && apt-get install -y /tmp/cykick.deb \
+    && rm /tmp/cykick.deb && rm -rf /var/lib/apt/lists/*
+COPY src/cykick_startup.sh /dockerstartup/custom_startup.sh
+COPY src/cy_cli.sh /usr/local/bin/cy
+RUN chmod 755 /dockerstartup/custom_startup.sh /usr/local/bin/cy \
+    && sed -i 's|^Exec=.*|Exec=/dockerstartup/custom_startup.sh|' /usr/share/applications/ai.cykick.app.desktop \
+    && mkdir -p /home/kasm-default-profile/Desktop \
+    && cp /usr/share/applications/ai.cykick.app.desktop /home/kasm-default-profile/Desktop/ \
+    && chmod 755 /home/kasm-default-profile/Desktop/ai.cykick.app.desktop \
+    && /dockerstartup/set_user_permission.sh /home/kasm-default-profile
+ENV HOME=/home/kasm-user
+WORKDIR /home/kasm-user
+USER 1000
