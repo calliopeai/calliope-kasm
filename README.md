@@ -230,5 +230,5 @@ This project is licensed under the [MIT License](LICENSE).
 
 <p align="center">
   <strong>Built by <a href="https://calliope.ai">Calliope Labs</a></strong><br>
-  &copy; 2025–2026 Calliope Labs Inc. All rights reserved.
+  &copy; 2025–2027 Calliope Labs Inc. All rights reserved.
 </p>

@@ -72,4 +72,4 @@ Calliope AI CLI Agent is free to use. See [calliope.ai](https://calliope.ai) for
 
 **Built by [Calliope Labs](https://calliope.ai)**
 
-&copy; 2025–2026 Calliope Labs Inc. All rights reserved.
+&copy; 2025–2027 Calliope Labs Inc. All rights reserved.
